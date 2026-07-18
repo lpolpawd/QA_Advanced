@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>User Manager — QA Practice App</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --border: #2a2e38;
+    --text: #e7e9ee;
+    --muted: #8b90a0;
+    --accent: #4f8cff;
+    --danger: #e5534b;
+    --success: #3ecf8e;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 20px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 24px; }
+
+  #api-config {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  #api-config input {
+    flex: 1;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel h2 { font-size: 0.95rem; margin: 0 0 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input {
+    background: #0d0f13;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #name, #email { flex: 1; min-width: 140px; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  button[type="submit"] { background: var(--accent); color: white; }
+  .btn-edit { background: #2a2e38; color: var(--text); }
+  .btn-delete { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-cancel { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; }
+  td.actions { display: flex; gap: 6px; }
+
+  #status {
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  #status.show { display: block; }
+  #status.ok { background: rgba(62,207,142,.12); color: var(--success); }
+  #status.err { background: rgba(229,83,75,.12); color: var(--danger); }
+
+  #empty-state { color: var(--muted); font-size: 0.85rem; padding: 12px 0; text-align: center; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>User Manager</h1>
+  <p class="subtitle">Frontend latihan QA automation — connect ke FastAPI CRUD user</p>
+
+  <div id="api-config">
+    <input id="api-base" data-testid="api-base-input" value="http://localhost:8000" />
+    <button id="save-api" data-testid="save-api-btn" class="btn-cancel">Set API URL</button>
+  </div>
+
+  <div id="status" data-testid="status-message"></div>
+
+  <div class="panel">
+    <h2 id="form-title">Tambah User</h2>
+    <form id="user-form" data-testid="user-form">
+      <input type="hidden" id="user-id" data-testid="user-id-input" />
+      <input id="name" data-testid="name-input" placeholder="Nama" required />
+      <input id="email" data-testid="email-input" type="email" placeholder="Email" required />
+      <button type="submit" id="submit-btn" data-testid="submit-btn">Simpan</button>
+      <button type="button" id="cancel-edit" data-testid="cancel-edit-btn" class="btn-cancel" style="display:none;">Batal</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Daftar User</h2>
+    <table data-testid="user-table">
+      <thead>
+        <tr><th>ID</th><th>Nama</th><th>Email</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="user-list" data-testid="user-list"></tbody>
+    </table>
+    <p id="empty-state" data-testid="empty-state">Belum ada user. Tambahkan lewat form di atas.</p>
+  </div>
+</div>
+
+<script>
+  let API_BASE = document.getElementById('api-base').value;
+  const form = document.getElementById('user-form');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const idInput = document.getElementById('user-id');
+  const submitBtn = document.getElementById('submit-btn');
+  const cancelBtn = document.getElementById('cancel-edit');
+  const formTitle = document.getElementById('form-title');
+  const statusEl = document.getElementById('status');
+  const userList = document.getElementById('user-list');
+  const emptyState = document.getElementById('empty-state');
+
+  document.getElementById('save-api').addEventListener('click', () => {
+    API_BASE = document.getElementById('api-base').value.replace(/\/$/, '');
+    showStatus('API URL diset ke ' + API_BASE, true);
+    loadUsers();
+  });
+
+  function showStatus(msg, ok) {
+    statusEl.textContent = msg;
+    statusEl.className = 'show ' + (ok ? 'ok' : 'err');
+    setTimeout(() => statusEl.classList.remove('show'), 3500);
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${API_BASE}/users`);
+      if (!res.ok) throw new Error('Status ' + res.status);
+      const users = await res.json();
+      renderUsers(users);
+    } catch (err) {
+      showStatus('Gagal ambil data: ' + err.message, false);
+    }
+  }
+
+  function renderUsers(users) {
+    userList.innerHTML = '';
+    if (!users || users.length === 0) {
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+    users.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-testid', `user-row-${u.id}`);
+      tr.innerHTML = `
+        <td data-testid="user-id-${u.id}">${u.id}</td>
+        <td data-testid="user-name-${u.id}">${u.name}</td>
+        <td data-testid="user-email-${u.id}">${u.email}</td>
+        <td class="actions">
+          <button class="btn-edit" data-testid="edit-btn-${u.id}">Edit</button>
+          <button class="btn-delete" data-testid="delete-btn-${u.id}">Hapus</button>
+        </td>
+      `;
+      tr.querySelector(`[data-testid="edit-btn-${u.id}"]`).addEventListener('click', () => startEdit(u));
+      tr.querySelector(`[data-testid="delete-btn-${u.id}"]`).addEventListener('click', () => deleteUser(u.id));
+      userList.appendChild(tr);
+    });
+  }
+
+  function startEdit(u) {
+    idInput.value = u.id;
+    nameInput.value = u.name;
+    emailInput.value = u.email;
+    formTitle.textContent = 'Edit User #' + u.id;
+    submitBtn.textContent = 'Update';
+    cancelBtn.style.display = 'inline-block';
+  }
+
+  function resetForm() {
+    idInput.value = '';
+    form.reset();
+    formTitle.textContent = 'Tambah User';
+    submitBtn.textContent = 'Simpan';
+    cancelBtn.style.display = 'none';
+  }
+
+  cancelBtn.addEventListener('click', resetForm);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = idInput.value;
+    const payload = { name: nameInput.value, email: emailInput.value };
+    const isEdit = !!id;
+    try {
+      const res = await fetch(`${API_BASE}/users${isEdit ? '/' + id : ''}`, {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Status ' + res.status);
+      showStatus(isEdit ? 'User berhasil diupdate' : 'User berhasil ditambahkan', true);
+      resetForm();
+      loadUsers();
+    } catch (err) {
+      showStatus('Gagal simpan: ' + err.message, false);
+    }
+  });
+
+  async function deleteUser(id) {
+    try {
+      const res = await fetch(`${API_BASE}/users/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Status ' + res.status);
+      showStatus('User dihapus', true);
+      loadUsers();
+    } catch (err) {
+      showStatus('Gagal hapus: ' + err.message, false);
+    }
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>
