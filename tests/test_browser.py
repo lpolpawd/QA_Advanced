@@ -20,11 +20,15 @@ def test_isi_automation_practice_form(page: Page):
 
     page.locator("#firstName").fill("krab")
     page.locator("#lastName").fill("2302")
+
+    page.locator("#userEmail").fill("krab@gmail.com")
     # 1. Ketik huruf depannya di kolom Subject
     page.locator("#subjectsInput").fill("Math")
 
     # 2. Klik pilihan yang muncul di bawahnya (kita cari elemen yang punya teks "Math")
     page.locator(".subjects-auto-complete__menu").get_by_text("Math").click()
+
+    page.locator("#userNumber").fill("1245782356")
 
     # 1. Klik dulu kolom tanggalnya
     page.locator("#dateOfBirthInput").click()
@@ -57,7 +61,9 @@ def test_isi_automation_practice_form(page: Page):
     # 4. Klik pilihan "Delhi"
     page.locator("#city").get_by_text("Delhi", exact=True).click()
     # Arahkan ke file yang ada di komputermu
-    page.locator("#uploadPicture").set_input_files("jalur/ke/foto/kamu.jpg")
+    page.locator("#uploadPicture").set_input_files("/home/lpolpawd/Pictures/sidooh.png")
+
+    page.locator("#submit").click()
 
     assert page.locator("#example-modal-sizes-title-lg").is_visible()
     assert "Thanks for submitting the form" in page.locator("#example-modal-sizes-title-lg").text_content()
