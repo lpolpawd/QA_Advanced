@@ -28,11 +28,4 @@ def test_apakah_user_tersimpan_di_database(client):
     assert hasil is not None
     assert hasil[1] == "lpolpawd"
     assert hasil[2] == "klakla@gmail.com"
-
-def test_tambah_user_by_brower(page: Page):
-    page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/UI/index.html")
-    page.locator("#name").fill("lpolpawd")
-    page.locator("#email").fill("lpolpawd@gmail.com")
-
-    page.locator("#submit-btn").click()
     

@@ -114,6 +114,18 @@
 
   <div class="panel">
     <h2>Daftar User</h2>
+    <!-- 🔍 TAMBAHAN: Form Pencarian User -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <input 
+        id="search-input" 
+        data-testid="search-input" 
+        placeholder="Cari nama user..." 
+        style="flex: 1;" 
+      />
+      <button type="button" id="search-btn" data-testid="search-btn" class="btn-edit">Cari</button>
+      <button type="button" id="reset-search-btn" data-testid="reset-search-btn" class="btn-cancel">Reset</button>
+    </div>
+
     <table data-testid="user-table">
       <thead>
         <tr><th>ID</th><th>Nama</th><th>Email</th><th>Aksi</th></tr>
@@ -136,6 +148,58 @@
   const statusEl = document.getElementById('status');
   const userList = document.getElementById('user-list');
   const emptyState = document.getElementById('empty-state');
+  const searchInput = document.getElementById('search-input');
+  const searchBtn = document.getElementById('search-btn');
+  const resetSearchBtn = document.getElementById('reset-search-btn');
+
+  // Search User fungsi START
+  async function searchUsers() {
+    const keyword = searchInput.value.trim();
+    
+    // Kalau kotak pencarian kosong, tampilkan kembali semua user
+    if (!keyword) {
+      loadUsers();
+      return;
+    }
+
+    try {
+      // Mengirim request ke endpoint /users/cari?name=...
+      const res = await fetch(`${API_BASE}/users/cari?name=${encodeURIComponent(keyword)}`);
+      
+      // Jika status HTTP 204 (No Content / Data Tidak Ditemukan)
+      if (res.status === 204) {
+        renderUsers([]); // Kosongkan tabel
+        showStatus(`User dengan kata kunci '${keyword}' tidak ditemukan`, false);
+        return;
+      }
+
+      if (!res.ok) throw new Error('Status ' + res.status);
+
+      const users = await res.json();
+      renderUsers(users);
+      showStatus(`Ditemukan ${users.length} user untuk '${keyword}'`, true);
+    } catch (err) {
+      showStatus('Gagal mencari user: ' + err.message, false);
+    }
+  }
+
+  // Event Listener tombol Cari
+  searchBtn.addEventListener('click', searchUsers);
+
+  // Jalankan pencarian jika menekan tombol 'Enter' pada kotak pencarian
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      searchUsers();
+    }
+  });
+
+  // Tombol Reset untuk membersihkan pencarian dan menampilkan semua data lagi
+  resetSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    loadUsers();
+  });
+
+  // Search user fungsi END
 
   document.getElementById('save-api').addEventListener('click', () => {
     API_BASE = document.getElementById('api-base').value.replace(/\/$/, '');
@@ -143,10 +207,18 @@
     loadUsers();
   });
 
+  let statusTimeout; // Tambahkan variabel simpan timer
+
   function showStatus(msg, ok) {
+    clearTimeout(statusTimeout); // Hapus timer sebelumnya jika tombol diklik cepat
+    
     statusEl.textContent = msg;
     statusEl.className = 'show ' + (ok ? 'ok' : 'err');
-    setTimeout(() => statusEl.classList.remove('show'), 3500);
+
+    statusTimeout = setTimeout(() => {
+      statusEl.classList.remove('show');
+      statusEl.textContent = ''; // <--- DIBERSIHKAN TEKSNYA DI SINI!
+    }, 3500);
   }
 
   async function loadUsers() {
