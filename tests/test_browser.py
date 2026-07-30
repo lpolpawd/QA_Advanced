@@ -61,7 +61,7 @@ def test_isi_automation_practice_form(page: Page):
     # 4. Klik pilihan "Delhi"
     page.locator("#city").get_by_text("Delhi", exact=True).click()
     # Arahkan ke file yang ada di komputermu
-    page.locator("#uploadPicture").set_input_files("/home/lpolpawd/Pictures/sidooh.png")
+    page.locator("#uploadPicture").set_input_files("picture/sidooh.png")
 
     page.locator("#submit").click()
 
