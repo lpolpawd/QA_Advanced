@@ -1,13 +1,15 @@
 from playwright.sync_api import Page, expect
 from app.database import get_db
 from faker import Faker
-import pytest
+import os
+
+lokasi_file = os.path.abspath("2/E2E/index.html")
 
 faker = Faker()
 # ingat satpam penjaga di UserModel itu nama & email harus huruf dan angka tidak boleh selainitu
 
 def test_tambah_user_by_brower(page: Page):
-    page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+    page.goto(f"file://{lokasi_file}")
     nama_palsu = faker.name()
     page.locator("#name").fill(nama_palsu)
     page.locator("#email").fill("lambada123@gmail.com")
@@ -18,7 +20,7 @@ def test_tambah_user_by_brower(page: Page):
     expect(page.locator('#user-list')).to_contain_text(nama_palsu)
 
 def test_update_user_by_browser(page: Page):
-    page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+    page.goto(f"file://{lokasi_file}")
     
     # 1. Proses Tambah
     page.locator("#name").fill("lambada")
@@ -47,7 +49,7 @@ def test_update_user_by_browser(page: Page):
     expect(page.locator('#user-list')).to_contain_text("lambadaberhasildiedit")
 
 def test_hapus_user_by_browser(page: Page):
-    page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+    page.goto(f"file://{lokasi_file}")
 
     # 1. Proses Tambah
     page.locator("#name").fill("lambada")
@@ -63,7 +65,7 @@ def test_hapus_user_by_browser(page: Page):
 
 
 def test_cari_user_by_browser(page: Page):
-    page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+    page.goto(f"file://{lokasi_file}")
     # 1. Proses Tambah
     page.locator("#name").fill("lambada")
     page.locator("#email").fill("lambada123@gmail.com")
