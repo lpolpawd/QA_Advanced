@@ -2,6 +2,8 @@ import time
 from tests.algorithms.stats import hitung_mean
 from app.database import User as UserModel
 from faker import Faker
+import pytest
+from pydantic import ValidationError
 
 faker = Faker()
 
@@ -39,3 +41,5 @@ def test_performa_validasi_userschema():
     assert rata_rata < ambang_maksimal, (
         f"Gagal! Analisis Performa Validasi Userschema terlalu lambat. Rata-rata: {rata_rata:.2f} ms"
     )
+    # with pytest.raises(ValidationError):
+    #     raise()
