@@ -1,5 +1,7 @@
-import time
+import time, os
 from tests.algorithms.stats import hitung_mean
+
+lokasi_file = os.path.abspath("2/E2E/index.html")
 
 def ukur_waktu_browser(tugas_browser):
     """Stopwatch khusus untuk tugas-tugas browser."""
@@ -22,7 +24,7 @@ def test_performa_buka_halaman_users(page):
         # dan tidak langsung jalan sebelum stopwatch ditekan.
         # Catatan: Sesuaikan URL "http://localhost:8000" dengan URL aplikasimu.
         waktu_ms = ukur_waktu_browser(
-            lambda: page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+            lambda: page.goto(f"file://{lokasi_file}")
         )
         daftar_waktu_ms.append(waktu_ms)
 
