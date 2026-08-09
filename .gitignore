@@ -2,4 +2,5 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .env
+tests/__pycache__
 learnQA.db

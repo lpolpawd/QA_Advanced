@@ -1,0 +1,41 @@
+import time
+from tests.algorithms.stats import hitung_mean
+
+def ukur_waktu_browser(tugas_browser):
+    """Stopwatch khusus untuk tugas-tugas browser."""
+    waktu_mulai = time.perf_counter()
+    tugas_browser()  # Jalankan apapun tugas yang diminta
+    waktu_selesai = time.perf_counter()
+
+    waktu_ms = (waktu_selesai - waktu_mulai) * 1000
+    return waktu_ms
+
+def test_performa_buka_halaman_users(page):
+    # ============ 1. PERSIAPAN ============
+    # Browser itu berat, jadi kita tes 5 kali saja agar komputermu tidak ngos-ngosan
+    JUMLAH_PERCOBAAN = 5 
+    daftar_waktu_ms = []
+
+    # ============ 2. KUMPULKAN DATA ============
+    for _ in range(JUMLAH_PERCOBAAN):
+        # Kita bungkus perintah page.goto pakai 'lambda' supaya tertahan 
+        # dan tidak langsung jalan sebelum stopwatch ditekan.
+        # Catatan: Sesuaikan URL "http://localhost:8000" dengan URL aplikasimu.
+        waktu_ms = ukur_waktu_browser(
+            lambda: page.goto("file:///home/lpolpawd/qa_automation_learning/2/E2E/index.html")
+        )
+        daftar_waktu_ms.append(waktu_ms)
+
+    # ============ 3. ANALISIS ============
+    rata_rata = hitung_mean(daftar_waktu_ms)
+
+    print(f"\n--- Analisis Waktu Muat Halaman Browser ({JUMLAH_PERCOBAAN}x) ---")
+    print(f"Rata-rata waktu muat: {rata_rata:.2f} ms")
+
+    # ============ 4. HAKIM (ASSERTION) ============
+    # Karena browser butuh waktu melukis layar, batas toleransinya kita buat lebih besar.
+    # 2000 ms = 2 detik.
+    AMBANG_MAKSIMAL_MS = 2000
+    assert rata_rata < AMBANG_MAKSIMAL_MS, (
+        f"Gagal! Halaman terlalu lambat. Rata-rata: {rata_rata:.2f} ms"
+    )
