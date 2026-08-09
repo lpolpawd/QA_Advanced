@@ -1,7 +1,28 @@
 import time, os
 from tests.algorithms.stats import hitung_mean
 
-lokasi_file = os.path.abspath("2/E2E/index.html")
+# BEST PRACTICE
+# ============ POLA LOGIKA ANTI-NYASAR (FIXED) ============
+
+# 1. BACA: Dapatkan lokasi fisik file ini
+# Hasil: .../qa_automation_learning/2/E2E/tests/browser/test_performance_browser.py
+lokasi_script_ini = os.path.abspath(__file__) 
+
+# 2. HANCURKAN: Buang nama filenya, ambil nama foldernya
+# Hasil: .../qa_automation_learning/2/E2E/tests/browser
+folder_browser = os.path.dirname(lokasi_script_ini) 
+
+# 3. MUNDUR 1X: Keluar dari folder 'browser' ke folder 'tests'
+# Hasil: .../qa_automation_learning/2/E2E/tests
+folder_tests = os.path.dirname(folder_browser) 
+
+# 4. MUNDUR 2X: Keluar dari folder 'tests' ke folder 'E2E' (Tempat index.html berada)
+# Hasil: .../qa_automation_learning/2/E2E
+folder_e2e = os.path.dirname(folder_tests)   
+
+# 5. RANGKAI: Tempelkan folder E2E langsung dengan nama filenya
+# Hasil Akhir: .../qa_automation_learning/2/E2E/index.html
+lokasi_file = os.path.join(folder_e2e, "index.html")
 
 def ukur_waktu_browser(tugas_browser):
     """Stopwatch khusus untuk tugas-tugas browser."""
@@ -19,7 +40,7 @@ def test_performa_buka_halaman_users(page):
     daftar_waktu_ms = []
 
     # ============ 2. KUMPULKAN DATA ============
-    for _ in range(JUMLAH_PERCOBAAN):
+    for i in range(JUMLAH_PERCOBAAN):
         # Kita bungkus perintah page.goto pakai 'lambda' supaya tertahan 
         # dan tidak langsung jalan sebelum stopwatch ditekan.
         # Catatan: Sesuaikan URL "http://localhost:8000" dengan URL aplikasimu.
@@ -27,6 +48,8 @@ def test_performa_buka_halaman_users(page):
             lambda: page.goto(f"file://{lokasi_file}")
         )
         daftar_waktu_ms.append(waktu_ms)
+
+        print(f"\n Putaran membuka halaman ke -{i + 1} Berhasil ! Waktu: {waktu_ms:.2f} ms")
 
     # ============ 3. ANALISIS ============
     rata_rata = hitung_mean(daftar_waktu_ms)
